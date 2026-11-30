@@ -62,7 +62,7 @@
 }.
 -type wrapper_fun() :: fun((doc()) -> doc()).
 -type error_info() :: #{cause => term(), module => module(), function => atom()}.
--type supported_input() :: tuple() | number() | map() | atom() | string() | binary().
+-type supported_input() :: tuple() | number() | map() | atom() | string() | binary() | [supported_input()].
 -type container_type() :: tuple | list.
 -type struct_type() :: map | {record, atom()}.
 -type struct_item() :: {struct_item, side(), delimiter(), side()}.

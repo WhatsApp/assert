@@ -330,9 +330,17 @@ assertions(_Config) ->
 %%--------------------------------------------------------------------
 %% Internal Helpers
 %%--------------------------------------------------------------------
+-spec assert_diff(Left, Right) -> ok when
+    Left :: wa_diff:supported_input(),
+    Right :: wa_diff:supported_input().
 assert_diff(Left, Right) ->
     ?assertMatch({eq, _}, wa_diff:compute(Left, Right, ?MODULE)).
 
+-spec refute_diff(Left, Right, ExpectedLeft, ExpectedRight) -> ok when
+    Left :: wa_diff:supported_input(),
+    Right :: wa_diff:supported_input(),
+    ExpectedLeft :: string(),
+    ExpectedRight :: string().
 refute_diff(Left, Right, ExpectedLeft, ExpectedRight) ->
     Diff = wa_diff:compute(Left, Right, ?MODULE),
     ?assertMatch({diff, _, _}, Diff),
