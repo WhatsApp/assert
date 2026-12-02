@@ -58,6 +58,7 @@ assert_error_info(Expression, #{type := comparison} = Meta) ->
     [{error_info, #{module => ?MODULE, function => format_comparison_error, cause => Meta#{expression => Expression}}}];
 assert_error_info(Expression, #{type := generic} = Meta) ->
     [{error_info, #{module => ?MODULE, function => format_generic_error, cause => Meta#{expression => Expression}}}];
+% eqwalizer:ignore T301419764: defensive code
 assert_error_info(_Expression, _Meta) ->
     [].
 
