@@ -725,17 +725,15 @@ format_where(_Config) ->
     IntResult = wa_assert:format_where(#{}, [{"length(X)", 3}, {"length(X) * 2", 6}]),
     ?assert(is_list(string:find(IntResult, "Where:"))),
     %% Intermediates should appear in the order they were passed
-    Pos1 = string:str(IntResult, "'length(X)': 3"),
-    Pos2 = string:str(IntResult, "'length(X) * 2': 6"),
-    ?assert(Pos1 > 0),
-    ?assert(Pos2 > Pos1),
+    [BeforeInt1, AfterInt1] = string:split(IntResult, "'length(X)': 3", leading),
+    ?assertEqual(nomatch, string:find(BeforeInt1, "'length(X) * 2': 6")),
+    ?assertNotEqual(nomatch, string:find(AfterInt1, "'length(X) * 2': 6")),
     BothResult = wa_assert:format_where(#{'X' => [1, 2, 3]}, [{"length(X)", 3}]),
     ?assert(is_list(string:find(BothResult, "Where:"))),
     %% Pins come before intermediates
-    PinPos = string:str(BothResult, "'X': [1,2,3]"),
-    IntPos = string:str(BothResult, "'length(X)': 3"),
-    ?assert(PinPos > 0),
-    ?assert(IntPos > PinPos).
+    [BeforePin, AfterPin] = string:split(BothResult, "'X': [1,2,3]", leading),
+    ?assertEqual(nomatch, string:find(BeforePin, "'length(X)': 3")),
+    ?assertNotEqual(nomatch, string:find(AfterPin, "'length(X)': 3")).
 
 %% Verifies error formatting for comparison errors (with pins and intermediates)
 %% and generic errors.
