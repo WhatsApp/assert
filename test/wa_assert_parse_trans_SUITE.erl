@@ -78,7 +78,7 @@ file_path(Name, Config) ->
     Expected0 :: file:filename().
 assert_parse_transform(Source, Expected0) ->
     AST = compile(Source),
-    Pretty = string:join([erl_prettypr:format(Tree) || Tree <- AST], "\n"),
+    Pretty = lists:join("\n", [erl_prettypr:format(Tree) || Tree <- AST]),
     {ok, Expected} = file:read_file(Expected0),
     ?assertEqual(Expected, unicode:characters_to_binary(Pretty)).
 

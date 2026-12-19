@@ -507,7 +507,7 @@ format_badmatch_reason(BlameInfo, Value) ->
 
 -spec format_args([term()]) -> string().
 format_args(Args) ->
-    string:join([format_arg(Arg) || Arg <- Args], "\n").
+    lists:flatten(lists:join("\n", [format_arg(Arg) || Arg <- Args])).
 
 -spec format_arg(term()) -> string().
 format_arg(Arg) ->

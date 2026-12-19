@@ -111,7 +111,7 @@ format_where(Pins, Intermediates) ->
     IntermediateLines = [format_intermediate(Key, Value) || {Key, Value} <- DedupedIntermediates],
     AllLines = PinLines ++ IntermediateLines,
     lists:flatten(
-        io_lib:format("~n~nWhere:~n~n~ts~n", [string:join(AllLines, "\n")])
+        io_lib:format("~n~nWhere:~n~n~ts~n", [lists:join("\n", AllLines)])
     ).
 
 %% Remove duplicate {Key, Value} pairs while preserving order.
