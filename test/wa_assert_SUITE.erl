@@ -142,7 +142,8 @@ assert_not_match(_Config) ->
     ?assertException(error, {assertNotMatch, _}, ?assertNotMatch({ok, Expected}, {ok, 24})),
     ok = (fun() ->
         try
-            ?assertNotMatch({ok, Expected}, {ok, 24})
+            ?assertNotMatch({ok, Expected}, {ok, 24}),
+            error(expected_assertion_failure)
         catch
             error:{assertNotMatch, _}:Stacktrace ->
                 [{_M, _F, _Args, Info} | _] = Stacktrace,
@@ -155,7 +156,8 @@ assert_not_match(_Config) ->
     end)(),
     ok = (fun() ->
         try
-            ?assertNotMatch({ok, _}, {ok, 42}, "should not be ok")
+            ?assertNotMatch({ok, _}, {ok, 42}, "should not be ok"),
+            error(expected_assertion_failure)
         catch
             error:{assertNotMatch, Props}:_ ->
                 ?assertEqual("should not be ok", proplists:get_value(comment, Props)),
@@ -169,7 +171,8 @@ assert_not_match(_Config) ->
         Status = error,
         Code = 404,
         try
-            ?assertNotMatch({Status, Code, _}, {error, 404, "not found"})
+            ?assertNotMatch({Status, Code, _}, {error, 404, "not found"}),
+            error(expected_assertion_failure)
         catch
             error:{assertNotMatch, _}:Stacktrace2 ->
                 [{_, _, _, Info2} | _] = Stacktrace2,
@@ -265,7 +268,8 @@ assert_not_comparison_error_info(_Config) ->
     X = 10,
     Y = 5,
     try
-        ?assertNot(X > Y)
+        ?assertNot(X > Y),
+        error(expected_assertion_failure)
     catch
         error:{assert, Props}:Stacktrace ->
             ?assertNot(proplists:get_value(expected, Props)),
@@ -276,7 +280,8 @@ assert_not_comparison_error_info(_Config) ->
     end,
     Items = [1, 2, 3],
     try
-        ?assertNot(length(Items) =:= 3)
+        ?assertNot(length(Items) =:= 3),
+        error(expected_assertion_failure)
     catch
         error:{assert, Props2}:Stacktrace2 ->
             ?assertNot(proplists:get_value(expected, Props2)),
@@ -450,7 +455,8 @@ assert_comparison_macros_preserve_error_info(_Config) ->
     X = 5,
     Y = 10,
     try
-        ?assertGreaterThan(X, Y)
+        ?assertGreaterThan(X, Y),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             [{_M, _F, _Args, Info} | _] = Stacktrace,
@@ -495,31 +501,36 @@ maybe_format_comment(_Config) ->
 format_comment_integration(_Config) ->
     %% assertEqual with io_lib:format
     try
-        ?assertEqual(expected(), actual(), io_lib:format("got ~p", [actual()]))
+        ?assertEqual(expected(), actual(), io_lib:format("got ~p", [actual()])),
+        error(expected_assertion_failure)
     catch
         error:{assertEqual, P1} -> ?assertEqual("got 42", proplists:get_value(comment, P1))
     end,
     %% assertMatch with io_lib:format
     try
-        ?assertMatch(#{key := _}, actual(#{}), io_lib:format("missing ~p", [key]))
+        ?assertMatch(#{key := _}, actual(#{}), io_lib:format("missing ~p", [key])),
+        error(expected_assertion_failure)
     catch
         error:{assertMatch, P2} -> ?assertEqual("missing key", proplists:get_value(comment, P2))
     end,
     %% assert with io_lib:format
     try
-        ?assert(actual(false), io_lib:format("failed ~p", [check]))
+        ?assert(actual(false), io_lib:format("failed ~p", [check])),
+        error(expected_assertion_failure)
     catch
         error:{assert, P3} -> ?assertEqual("failed check", proplists:get_value(comment, P3))
     end,
     %% assertNotMatch with io_lib:format
     try
-        ?assertNotMatch({ok, _}, {ok, 42}, io_lib:format("unexpected ~p", [ok]))
+        ?assertNotMatch({ok, _}, {ok, 42}, io_lib:format("unexpected ~p", [ok])),
+        error(expected_assertion_failure)
     catch
         error:{assertNotMatch, P4} -> ?assertEqual("unexpected ok", proplists:get_value(comment, P4))
     end,
     %% assertNot with io_lib:format
     try
-        ?assertNot(true, io_lib:format("got ~p", [true]))
+        ?assertNot(true, io_lib:format("got ~p", [true])),
+        error(expected_assertion_failure)
     catch
         error:{assert, P5} -> ?assertEqual("got true", proplists:get_value(comment, P5))
     end.
@@ -535,7 +546,8 @@ assert_intermediates_capture(_Config) ->
     Size1 = 1000,
     Value1 = 500,
     try
-        ?assert(Value1 > Size1 * 0.6)
+        ?assert(Value1 > Size1 * 0.6),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace1 ->
             Intermediates1 = get_intermediates(Stacktrace1),
@@ -550,7 +562,8 @@ assert_intermediates_capture(_Config) ->
     %% Function calls
     Items = [],
     try
-        ?assert(length(Items) > 0)
+        ?assert(length(Items) > 0),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace2 ->
             Intermediates2 = get_intermediates(Stacktrace2),
@@ -558,7 +571,8 @@ assert_intermediates_capture(_Config) ->
             ?assertEqual(0, get_intermediate("length(Items)", Intermediates2))
     end,
     try
-        ?assert(lists:nth(2, [a, b, c]) =:= x)
+        ?assert(lists:nth(2, [a, b, c]) =:= x),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace3 ->
             Intermediates3 = get_intermediates(Stacktrace3),
@@ -569,7 +583,8 @@ assert_intermediates_capture(_Config) ->
     Size2 = 1000,
     Items2 = [a, b, c],
     try
-        ?assert(length(Items2) * 100 > Size2 div 2)
+        ?assert(length(Items2) * 100 > Size2 div 2),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace4 ->
             Intermediates4 = get_intermediates(Stacktrace4),
@@ -585,7 +600,8 @@ assert_intermediates_capture(_Config) ->
     Size3 = 1000,
     Value3 = 200,
     try
-        ?assert(Value3 > ceil(Size3 * 0.35))
+        ?assert(Value3 > ceil(Size3 * 0.35)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace5 ->
             Intermediates5 = get_intermediates(Stacktrace5),
@@ -600,7 +616,8 @@ assert_simple_comparison_no_intermediates(_Config) ->
     X = 5,
     Y = 10,
     try
-        ?assert(X > Y)
+        ?assert(X > Y),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             ?assertEqual([], get_intermediates(Stacktrace))
@@ -612,7 +629,8 @@ assert_excludes_local_bindings(_Config) ->
     %% Lambda bodies excluded
     Items1 = [1, 2, 3],
     try
-        ?assert(lists:any(fun(X) -> X * 2 > 10 end, Items1))
+        ?assert(lists:any(fun(X) -> X * 2 > 10 end, Items1)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace1 ->
             Intermediates1 = get_intermediates(Stacktrace1),
@@ -623,7 +641,8 @@ assert_excludes_local_bindings(_Config) ->
     %% List comprehension bodies excluded
     Items2 = [1, 2, 3],
     try
-        ?assert(lists:sum([X * 2 || X <- Items2]) > 100)
+        ?assert(lists:sum([X * 2 || X <- Items2]) > 100),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace2 ->
             Intermediates2 = get_intermediates(Stacktrace2),
@@ -651,7 +670,8 @@ assert_nested_calls_evaluated_once(_Config) ->
 assert_multiple_identical_calls(_Config) ->
     put(call_count, 0),
     try
-        ?assert({counted_val(1), counted_val(1)} =:= {1, 2})
+        ?assert({counted_val(1), counted_val(1)} =:= {1, 2}),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             ?assertEqual(2, get(call_count)),
@@ -662,7 +682,8 @@ assert_multiple_identical_calls(_Config) ->
 assert_counter_chaining_across_comparison(_Config) ->
     put(call_count, 0),
     try
-        ?assert(counted_val(5) > counted_val(10))
+        ?assert(counted_val(5) > counted_val(10)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -676,7 +697,8 @@ assert_counter_chaining_across_comparison(_Config) ->
 %% All nesting levels extracted, inner first.
 assert_deeply_nested_calls(_Config) ->
     try
-        ?assert(outer(middle(inner(42))) =:= wrong)
+        ?assert(outer(middle(inner(42))) =:= wrong),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -689,7 +711,8 @@ assert_deeply_nested_calls(_Config) ->
 %% Mixed arithmetic and function calls all extracted.
 assert_mixed_arithmetic_and_calls(_Config) ->
     try
-        ?assert(foo(1) + bar(2) * baz(3) > 1000)
+        ?assert(foo(1) + bar(2) * baz(3) > 1000),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Values = intermediate_values(get_intermediates(Stacktrace)),
@@ -704,7 +727,8 @@ assert_mixed_arithmetic_and_calls(_Config) ->
 assert_pure_function_repeated(_Config) ->
     X = [a, b, c],
     try
-        ?assert(length(X) + length(X) > 100)
+        ?assert(length(X) + length(X) > 100),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -742,7 +766,8 @@ format_error_output(_Config) ->
     X = 5,
     Y = 10,
     try
-        ?assert(X > Y)
+        ?assert(X > Y),
+        error(expected_assertion_failure)
     catch
         error:{assert, _} = E1:Stacktrace1 ->
             #{reason := Reason1} = wa_assert:format_comparison_error(E1, Stacktrace1),
@@ -757,7 +782,8 @@ format_error_output(_Config) ->
     Size = 1000,
     Value = 500,
     try
-        ?assert(Value > Size div 2)
+        ?assert(Value > Size div 2),
+        error(expected_assertion_failure)
     catch
         error:{assert, _} = E2:Stacktrace2 ->
             #{reason := Reason2} = wa_assert:format_comparison_error(E2, Stacktrace2),
@@ -770,7 +796,8 @@ format_error_output(_Config) ->
     %% Generic error with intermediates
     Items = [a, b],
     try
-        ?assert(length(Items) > 5)
+        ?assert(length(Items) > 5),
+        error(expected_assertion_failure)
     catch
         error:{assert, _} = E3:Stacktrace3 ->
             #{reason := Reason3} = wa_assert:format_generic_error(E3, Stacktrace3),
@@ -783,7 +810,8 @@ format_repeated_calls_output(_Config) ->
     %% Impure function - each call produces different value, both appear
     put(call_count, 0),
     try
-        ?assert({impure_counter(), impure_counter()} =:= {0, 0})
+        ?assert({impure_counter(), impure_counter()} =:= {0, 0}),
+        error(expected_assertion_failure)
     catch
         error:{assert, _} = E1:Stacktrace1 ->
             ?assertEqual(2, get(call_count)),
@@ -795,7 +823,8 @@ format_repeated_calls_output(_Config) ->
     %% Pure function - duplicate mappings (same key+value) deduplicated
     X = [a, b, c],
     try
-        ?assert(length(X) + length(X) > 100)
+        ?assert(length(X) + length(X) > 100),
+        error(expected_assertion_failure)
     catch
         error:{assert, _} = E2:Stacktrace2 ->
             #{reason := Reason2} = wa_assert:format_generic_error(E2, Stacktrace2),
@@ -879,7 +908,8 @@ assert_short_circuit_nested_in_call(_Config) ->
     %% (e.g. a function call), no intermediates are extracted at all.
     X = 0,
     try
-        ?assert(foo(X > 0 andalso X < 10) =:= true)
+        ?assert(foo(X > 0 andalso X < 10) =:= true),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -891,7 +921,8 @@ assert_short_circuit_rhs_intermediates(_Config) ->
     Size = 1000,
     Value = 200,
     try
-        ?assert(Value > floor(Size * 0.15) andalso Value < ceil(Size * 0.05))
+        ?assert(Value > floor(Size * 0.15) andalso Value < ceil(Size * 0.05)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace1 ->
             Intermediates1 = get_intermediates(Stacktrace1),
@@ -904,7 +935,8 @@ assert_short_circuit_rhs_intermediates(_Config) ->
     end,
     %% orelse: when LHS is false, RHS is evaluated and intermediates captured.
     try
-        ?assert(Value < floor(Size * 0.05) orelse Value > ceil(Size * 0.95))
+        ?assert(Value < floor(Size * 0.05) orelse Value > ceil(Size * 0.95)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace2 ->
             Intermediates2 = get_intermediates(Stacktrace2),
@@ -919,7 +951,8 @@ assert_short_circuit_rhs_skipped_no_intermediates(_Config) ->
     Size = 1000,
     Value = -1,
     try
-        ?assert(Value > floor(Size * 0.15) andalso Value < ceil(Size * 0.35))
+        ?assert(Value > floor(Size * 0.15) andalso Value < ceil(Size * 0.35)),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -941,7 +974,8 @@ assert_short_circuit_nested_intermediates(_Config) ->
     %% Parsed as A andalso (B andalso C) due to right-associativity.
     X = [1, 2, 3, 4, 5],
     try
-        ?assert(length(X) > 0 andalso length(X) > 10 andalso length(X) > 100)
+        ?assert(length(X) > 0 andalso length(X) > 10 andalso length(X) > 100),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
@@ -956,7 +990,8 @@ assert_short_circuit_mixed_operators(_Config) ->
     %% A=true, B=false => (A andalso B)=false => C evaluated.
     X = [1, 2, 3],
     try
-        ?assert(length(X) > 0 andalso length(X) > 10 orelse length(X) > 100)
+        ?assert(length(X) > 0 andalso length(X) > 10 orelse length(X) > 100),
+        error(expected_assertion_failure)
     catch
         error:{assert, _}:Stacktrace ->
             Intermediates = get_intermediates(Stacktrace),
