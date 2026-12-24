@@ -35,6 +35,8 @@
 -define(MAX_INTERMEDIATES, 10).
 
 -type tree() :: erl_syntax:syntaxTree().
+-type intermediates_result() ::
+    {TransformedExpr :: tree(), Bindings :: [tree()], Entries :: [tree()], Counter :: non_neg_integer()}.
 
 -spec parse_transform([tree()], [term()]) -> [tree()].
 parse_transform(Forms, _Options) ->
@@ -363,8 +365,7 @@ transform_intermediates(Expr, Line) ->
     {TransformedExpr, Bindings, Entries}.
 
 %% Version that accepts a starting counter, returns final counter for chaining.
--spec transform_intermediates(tree(), non_neg_integer(), non_neg_integer()) ->
-    {tree(), [tree()], [tree()], non_neg_integer()}.
+-spec transform_intermediates(tree(), non_neg_integer(), non_neg_integer()) -> intermediates_result().
 transform_intermediates(Expr, Line, StartN) ->
     case is_short_circuit_expr(Expr) of
         true ->
@@ -385,8 +386,7 @@ transform_intermediates(Expr, Line, StartN) ->
 %% Handle short-circuit operators: only extract intermediates from LHS.
 %% RHS is left untouched because hoisting would break short-circuit semantics —
 %% the RHS may not be evaluated at runtime, but hoisted bindings always run.
--spec transform_short_circuit(tree(), non_neg_integer(), non_neg_integer()) ->
-    {tree(), [tree()], [tree()], non_neg_integer()}.
+-spec transform_short_circuit(tree(), non_neg_integer(), non_neg_integer()) -> intermediates_result().
 transform_short_circuit(Expr, Line, StartN) ->
     Left0 = erl_syntax:infix_expr_left(Expr),
     Right = erl_syntax:infix_expr_right(Expr),
@@ -411,8 +411,7 @@ is_short_circuit_expr(Expr) ->
 %% Stop extracting intermediates beyond max depth or count to prevent pathological cases.
 -spec transform_intermediates_impl(
     tree(), [tree()], [tree()], non_neg_integer(), non_neg_integer(), non_neg_integer()
-) ->
-    {tree(), [tree()], [tree()], non_neg_integer()}.
+) -> intermediates_result().
 transform_intermediates_impl(Expr, Bindings, Entries, _Line, N, Depth) when
     Depth > ?MAX_INTERMEDIATE_DEPTH; N >= ?MAX_INTERMEDIATES
 ->
