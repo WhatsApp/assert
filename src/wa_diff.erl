@@ -32,7 +32,7 @@
 
 -export([glue/3, join_docs/2]).
 
--export_type([supported_input/0, diff/0, side/0]).
+-export_type([supported_input/0, diff/0, side/0, error_info/0, error_description/0]).
 
 -include_lib("kernel/include/logger.hrl").
 

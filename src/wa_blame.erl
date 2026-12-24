@@ -28,9 +28,7 @@
 -include_lib("kernel/include/logger.hrl").
 
 -type stacktrace() :: [dynamic()].
--type stacktrace_extrainfo() ::
-    {error_info, #{module => module(), function => atom(), cause => term()}}
-    | {atom(), term()}.
+-type stacktrace_extrainfo() :: {error_info, wa_diff:error_info()} | {atom(), term()}.
 -type debug_info() :: dynamic().
 -type tree() :: erl_syntax:syntaxTree().
 -type bindings() :: orddict:orddict().
@@ -43,10 +41,6 @@
 -type guard_info() :: {boolean(), tree()}.
 -type conjunction_info() :: [guard_info()].
 -type doc() :: erlfmt_algebra:doc().
--type error_info() :: #{cause => term(), module => module(), function => atom()}.
--type error_description() :: #{
-    pos_integer() => unicode:chardata(), general => unicode:chardata(), reason => unicode:chardata()
-}.
 
 -spec blame(term(), stacktrace()) -> {ok, blame_info()} | {error, no_blame_info}.
 blame(function_clause, [{Module, Function, Args, _ExtraInfo} | _] = _StackTrace) ->
@@ -361,7 +355,7 @@ pp_blame_tuple(Info, Pre, Post) ->
         <<"{">>, erlfmt_algebra:fold_doc(Break, Patterns), <<"}">>
     ]).
 
--spec error_info(term(), stacktrace()) -> {ok, error_info()} | {error, no_error_info}.
+-spec error_info(term(), stacktrace()) -> {ok, wa_diff:error_info()} | {error, no_error_info}.
 error_info(Reason, [{M, F, Args, _Meta} | _] = StackTrace) ->
     try
         case blame(Reason, StackTrace) of
@@ -455,7 +449,7 @@ format_blame(Reason, [{M, F, Args, _Meta} | _] = StackTrace) ->
 format_blame(_Reason, _StackTrace) ->
     ok.
 
--spec format_error(term(), erlang:stacktrace()) -> error_description().
+-spec format_error(term(), erlang:stacktrace()) -> wa_diff:error_description().
 format_error(R, [{_M, _F, _Args, Info} | _]) ->
     ErrorInfo = proplists:get_value(error_info, Info, #{}),
     Cause = maps:get(cause, ErrorInfo),
