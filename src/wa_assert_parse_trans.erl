@@ -38,7 +38,7 @@
 -type intermediates_result() ::
     {TransformedExpr :: tree(), Bindings :: [tree()], Entries :: [tree()], Counter :: non_neg_integer()}.
 
--spec parse_transform([tree()], [term()]) -> [tree()].
+-spec parse_transform([tree()], [compile:option()]) -> [tree()].
 parse_transform(Forms, _Options) ->
     [transform_form(Form) || Form <- Forms].
 
