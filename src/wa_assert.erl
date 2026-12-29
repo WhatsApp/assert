@@ -24,7 +24,7 @@
 
 -export(['$assert_match_error_info$'/1, '$expand_assert$'/1]).
 
--type match_cause() :: #{pins := pins(), pattern := term()}.
+-type match_cause() :: #{pins := pins(), pattern := string()}.
 -type assert_cause() :: comparison_cause() | generic_cause().
 -type comparison_cause() :: #{
     type := comparison,
@@ -129,7 +129,7 @@ dedup_intermediates(Intermediates) ->
     ),
     lists:reverse(Deduped).
 
--spec format_pin(term(), term()) -> string().
+-spec format_pin(atom(), term()) -> string().
 format_pin(Key, Value) ->
     lists:flatten(io_lib:format("  ~p: ~p", [Key, Value])).
 
