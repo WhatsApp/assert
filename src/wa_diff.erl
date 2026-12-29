@@ -126,7 +126,7 @@ records(Module) ->
 parse_def({Name, Fields}, Acc) ->
     Acc#{{Name, length(Fields)} => [parse_def_field(F) || F <- Fields]}.
 
--spec parse_def_field(term()) -> atom().
+-spec parse_def_field(erl_parse:af_field_decl()) -> atom().
 parse_def_field({record_field, _, {atom, _, Name}}) when is_atom(Name) ->
     Name;
 parse_def_field({record_field, _, {atom, _, Name}, _Expr}) when is_atom(Name) ->
@@ -336,11 +336,11 @@ value_to_side(Value) ->
 inspect(Term) ->
     inspect(Term, "~0tp").
 
--spec inspect_string(term()) -> binary().
+-spec inspect_string([supported_input()]) -> binary().
 inspect_string(Term) ->
     inspect(Term, "\"~ts\"").
 
--spec inspect_binary(term()) -> binary().
+-spec inspect_binary(binary()) -> binary().
 inspect_binary(Term) ->
     inspect(Term, "<<\"~ts\">>").
 
